@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"
+xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartKart - Login</title>
+</head>
+<body>
+
+<h1>Login to SmartKart</h1>
+<p th:if="${param.error}"
+   style="color:red;">
+    Invalid Email or Password!
+</p>
+
+<form action="/login" method="post">
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <label>Email</label>
+    <input type="email" name="username" placeholder="Enter your email" required>
+    <br><br>
+
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter your password" required>
+    <br><br>
+
+    <button type="submit">Login</button>
+
+</form>
+
+<p>Don't have an account? <a href="/register">Register</a></p>
+
+<a href="/">Back to Home</a>
+
+</body>
+</html>

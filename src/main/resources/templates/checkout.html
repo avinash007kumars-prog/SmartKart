@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartKart - Checkout</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛒 Checkout</h1>
+
+    <h2>Customer Details</h2>
+
+    <form id="checkout-form">
+
+        <label>Full Name</label>
+        <input type="text" id="name" required>
+
+        <label>Email</label>
+        <input type="email" id="email" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile" required>
+
+        <label>Delivery Address</label>
+        <textarea id="address" required></textarea>
+
+        <label>Payment Method</label>
+        <select id="payment" required>
+            <option value="">Select Payment</option>
+            <option value="COD">Cash on Delivery</option>
+        </select>
+
+        <h2>Order Summary</h2>
+
+        <div id="order-items"></div>
+
+        <h3 id="total">Total: ₹0</h3>
+
+        <button type="submit">Place Order</button>
+
+    </form>
+
+</div>
+
+<script>
+
+    let cart = JSON.parse(localStorage.getItem("smartkartCart")) || [];
+    console.log("CART DATA:", cart);
+
+    let total = 0;
+
+    function showOrder() {
+    alert(JSON.stringify(cart));
+
+        let container = document.getElementById("order-items");
+
+        container.innerHTML = "";
+        total = 0;
+
+        cart.forEach(item => {
+
+            let amount = item.price * item.quantity;
+            total += amount;
+
+            container.innerHTML += `
+                <p>${item.name} x ${item.quantity} = ₹${amount}</p>
+            `;
+        });
+
+        document.getElementById("total").innerText =
+            "Total: ₹" + total;
+    }
+
+    document.getElementById("checkout-form")
+    .addEventListener("submit", function(e) {
+
+        e.preventDefault();
+
+        if (cart.length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+        let orderTotal = cart.reduce((sum, item) => {
+    return sum + (Number(item.price) * Number(item.quantity));
+}, 0);
+
+        let order = {
+    customerName: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    mobile: document.getElementById("mobile").value,
+    address: document.getElementById("address").value,
+    paymentMethod: document.getElementById("payment").value,
+    totalAmount: orderTotal
+};
+
+
+fetch("/place-order", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(order)
+})
+.then(response => {
+    if (!response.ok) {
+        throw new Error("Order failed");
+    }
+    return response.text();
+})
+.then(message => {
+    alert(message);
+
+    localStorage.removeItem("smartkartCart");
+
+    window.location.href = "/";
+})
+.catch(error => {
+    alert("Order failed! Please try again.");
+    console.error(error);
+});
+
+
+    });
+
+    showOrder();
+
+</script>
+
+</body>
+</html>

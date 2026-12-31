@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartKart - My Orders</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        .order {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #222;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📦 My Orders</h1>
+
+<div th:if="${#lists.isEmpty(orders)}">
+    <h3>No Orders Found!</h3>
+</div>
+
+<div th:each="order : ${orders}" class="order">
+
+    <h3 th:text="'Order ID: ' + ${order.id}"></h3>
+
+    <p>
+        Total Amount:
+        ₹<span th:text="${order.totalAmount}"></span>
+    </p>
+
+    <p>
+        Payment:
+        <span th:text="${order.paymentMethod}"></span>
+    </p>
+
+    <p>
+        Status:
+        <span th:text="${order.status}"></span>
+    </p>
+
+    <p>
+        Order Date:
+        <span th:text="${order.orderDate}"></span>
+    </p>
+
+</div>
+
+<a href="/">Continue Shopping</a>
+
+</body>
+</html>
